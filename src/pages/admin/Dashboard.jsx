@@ -32,39 +32,17 @@ function Dashboard() {
   return (
     <div className="flex space-y-8 flex-col ">
       <Loading isLoading={loading} />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Loan
-          data={data["loanData"]}
-          labelKey="client"
-          dataKey="count"
-          label="Client Count"
-        />
-
-        <TeleCall
-          data={data["telecallData"]}
-          labelKey="district"
-          dataKey="count"
-        />
-
-        <Loan
-          data={data["searchData"]}
-          labelKey="date"
-          dataKey="count"
-          label="Search Count"
-        />
-
-        <Staff
-          telecaller={data?.staffData?.[0]?.count ?? 0}
-          agent={data?.staffData?.[1]?.count ?? 0}
-          officeStaff={data?.staffData?.[2]?.count ?? 0}
-        />
-
-        <VehicleCategory
-          pv={data?.vehicleData?.[0]?.count ?? 0}
-          cv={data?.vehicleData?.[1]?.count ?? 0}
-          tw={data?.vehicleData?.[2]?.count ?? 0}
-        />
+      <div className="min-h-screen bg-gray-100 p-8">
+      <h1 className="text-3xl font-bold mb-6 text-center">Dashboard Overview</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {Object.entries(data).map(([key, value]) => (
+          <div key={key} className="bg-white shadow-lg rounded-2xl p-6 flex flex-col items-center justify-center text-center">
+            <h2 className="text-lg font-semibold text-gray-700">{key}</h2>
+            <p className="text-3xl font-bold text-blue-600 mt-2">{value}</p>
+          </div>
+        ))}
       </div>
+    </div>
     </div>
   );
 }

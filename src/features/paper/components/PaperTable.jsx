@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Action from "@/common/components/Action";
 import Tables from "@/common/components/core/Table";
 import formateDate from "@/common/hooks/formateDate";
-import { PencilIcon, Trash } from "lucide-react";
+import { PencilIcon, Trash, Download } from "lucide-react";
 import Status from "@/common/components/Status";
 import { useDeletePaperMutation } from "../api/paperApi";
 
@@ -30,15 +30,27 @@ function PaperTable({ papers, isLoading }) {
     {
       label: "Edit",
       icon: <PencilIcon />,
-      onClick: (paperId) => {
-        navigate(`/dashboard/paper/edit/${paperId}`);
+      onClick: (file) => {
+        navigate(`/dashboard/paper/edit/${file?.paperId}`);
       },
       className: "text-gray-500 hover:text-green-700",
     },
     {
       label: "Delete",
       icon: <Trash />,
-      onClick: deletePaper,
+      onClick: (file) => {
+        deletePaper(file?.paperId);
+      },
+      className: "text-red-500 hover:text-red-700",
+    },
+    {
+      label: "Download",
+      icon: <Download />,
+      onClick: (file) => {
+        if (file?.url) {
+          window.open(file?.url, "_blank");
+        }
+      },
       className: "text-red-500 hover:text-red-700",
     },
   ];
@@ -53,7 +65,7 @@ function PaperTable({ papers, isLoading }) {
       <TableCell>{row?.type}</TableCell>
       <TableCell>{formateDate(row?.createdAt)}</TableCell>
       <TableCell>
-        <Action actions={actions} id={row?.paperId} />
+        <Action actions={actions} id={row} />
       </TableCell>
     </TableRow>
   );

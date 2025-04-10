@@ -101,8 +101,8 @@ const SubjectForm = () => {
         />
         <TextInput
           name="key"
-          label="Key"
-          placeholder="Enter key"
+          label="Subject Code"
+          placeholder="Subject code"
           value={values.key}
           onChange={handleChange}
           onBlur={handleBlur}

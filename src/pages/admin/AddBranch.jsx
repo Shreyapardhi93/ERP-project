@@ -85,8 +85,8 @@ const BranchForm = () => {
 
         <TextInput
           name="key"
-          label="Key"
-          placeholder="Enter key"
+          label="Branch Code"
+          placeholder="Branch code"
           value={formik.values.key}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}

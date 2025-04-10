@@ -11,12 +11,15 @@ import { useDeleteSubjectMutation } from "../api/subjectApi";
 function SubjectTable({ subjects, isLoading }) {
   const [deleteSubject] = useDeleteSubjectMutation();
   const navigate = useNavigate();
+  console.log(subjects);
   // Table headers
   const tableHeaders = useMemo(
     () => [
       { name: "Serial No.", id: "serial" },
       { name: "Name", id: "name" },
-      { name: "Key", id: "key" },
+      { name: "Branch Name", id: "branchDetails" },
+      { name: "Semester", id: "semesterDetails" },
+      { name: "Subject Code", id: "key" },
       { name: "Created At", id: "createdAt" },
       { name: "Action", id: "action" },
     ],
@@ -46,6 +49,8 @@ function SubjectTable({ subjects, isLoading }) {
     <TableRow hover role="checkbox" tabIndex={-1} key={row?.courseId}>
       <TableCell>{index + 1}</TableCell>
       <TableCell>{row?.name}</TableCell>
+      <TableCell>{row?.branchDetails?.name}</TableCell>
+      <TableCell>{row?.semesterDetails?.name}</TableCell>
       <TableCell>
         <Status status={row?.key} />
       </TableCell>

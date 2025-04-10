@@ -29,7 +29,7 @@ const ResultForm = () => {
 
   const branches = useBranch();
   const semesters = useSemester();
-  const students = useStudents();
+  const students = useStudent();
 
   const isEditMode = Boolean(resultId);
   const isLoading = creating || updating || isFetching;
@@ -73,7 +73,7 @@ const ResultForm = () => {
         const { success } = response.data;
         if (success) {
           resetForm();
-          navigate("/dashboard/results");
+          navigate("/dashboard/attendence");
         }
       } catch (error) {
         console.error("Failed to save result:", error);
