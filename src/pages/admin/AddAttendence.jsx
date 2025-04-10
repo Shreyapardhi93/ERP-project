@@ -9,7 +9,7 @@ import { useParams, useNavigate } from "react-router-dom";
 // Replace these with actual hooks for fetching data
 import { useBranch } from "../../features/branch/hooks/useBranch";
 import { useSemester } from "../../features/semester/hooks/useSemester";
-import { useStudents } from "../../features/users/hooks/useStudents";
+import { useStudent } from "../../features/auth/hooks/useStudent";
 
 import {
   useCreateResultMutation,
