@@ -12,14 +12,13 @@ function UploadDocument(props) {
 
       if (
         file &&
-        (file.type ===
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
-          file.type === "application/vnd.ms-excel")
+        file.type === "application/pdf" &&
+        file.name.toLowerCase().endsWith(".pdf")
       ) {
         setUrl(file);
       } else {
-        toast.error("Please upload a valid Excel file (.xlsx or .xls).");
-        setUrl(null); // Clear file if invalid
+        toast.error("Please upload a valid PDF file.");
+        setUrl(null);
       }
     },
     [setUrl]

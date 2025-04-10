@@ -39,7 +39,6 @@ const UserProfile = () => {
               { label: "Phone", value: user?.phone },
               { label: "Address", value: user?.address },
               { label: "Adhaar Number", value: user?.adhaarNumber },
-              { label: "PAN Number", value: user?.panNo },
             ].map((item, index) => (
               <div key={index}>
                 <Label className="font-semibold text-gray-800">
@@ -48,37 +47,6 @@ const UserProfile = () => {
                 <p className="text-gray-700">{item.value || "N/A"}</p>
               </div>
             ))}
-          </div>
-
-          {/* Documents Section */}
-          <div className="mt-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Documents
-            </h3>
-            <div className="grid grid-cols-3 gap-6">
-              {[
-                { label: "Adhaar Front", src: user?.adhaarFront },
-                { label: "Adhaar Back", src: user?.adhaarBack },
-                { label: "PAN Card", src: user?.panFront },
-              ].map((doc, index) => (
-                <div key={index} className="text-center">
-                  <Label className="font-semibold text-gray-800">
-                    {doc.label}
-                  </Label>
-                  <div className="w-full h-40 bg-gray-100 flex items-center justify-center rounded-lg shadow-md overflow-hidden">
-                    {doc.src ? (
-                      <img
-                        src={doc.src}
-                        alt={doc.label}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <p className="text-gray-500">No Image</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </CardContent>
       </Card>

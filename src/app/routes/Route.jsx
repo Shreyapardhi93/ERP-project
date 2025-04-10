@@ -6,18 +6,24 @@ import { useSelector } from "react-redux";
 // Admin Files
 const AdminDashboard = React.lazy(() => import("../../pages/admin/Dashboard"));
 const UserProfile = React.lazy(() => import("../../pages/admin/UserProfile"));
-const Clients = React.lazy(() => import("../../pages/admin/Clients"));
-const Loans = React.lazy(() => import("../../pages/admin/Loans"));
-const File = React.lazy(() => import("../../pages/admin/File"));
-const Telecall = React.lazy(() => import("../../pages/admin/Telecall"));
+const Branch = React.lazy(() => import("../../pages/admin/Branch"));
+const Subject = React.lazy(() => import("../../pages/admin/Subject"));
+const Semester = React.lazy(() => import("../../pages/admin/Semester"));
+const Result = React.lazy(() => import("../../pages/admin/Result"));
+const Paper = React.lazy(() => import("../../pages/admin/Paper"));
+const Manual = React.lazy(() => import("../../pages/admin/Manual"));
+const Attendence = React.lazy(() => import("../../pages/admin/Attendence"));
+const AddBranch = React.lazy(() => import("../../pages/admin/AddBranch"));
+const AddSemester = React.lazy(() => import("../../pages/admin/AddSemster"));
+const AddSubject = React.lazy(() => import("../../pages/admin/AddSubject"));
+const AddResult = React.lazy(() => import("../../pages/admin/AddResult"));
+const AddPaper = React.lazy(() => import("../../pages/admin/AddPaper"));
+const AddAttendence = React.lazy(() =>
+  import("../../pages/admin/AddAttendence")
+);
+const AddManual = React.lazy(() => import("../../pages/admin/AddManual"));
 const User = React.lazy(() => import("../../pages/admin/User"));
-const AddLoan = React.lazy(() => import("../../pages/admin/AddLoan"));
-const AddTelecall = React.lazy(() => import("../../pages/admin/AddTeleCall"));
 const AddUser = React.lazy(() => import("../../pages/admin/AddUser"));
-const AddClient = React.lazy(() => import("../../pages/admin/AddClient"));
-const ViewLoan = React.lazy(() => import("../../pages/admin/ViewLoan"));
-const Reports = React.lazy(() => import("../../pages/admin/Reports"));
-const ManageData = React.lazy(() => import("../../pages/admin/ManageData"));
 const Login = React.lazy(() => import("../../pages/public/Login"));
 const Forgot = React.lazy(() => import("../../pages/public/Forgot"));
 const PasswordReset = React.lazy(() =>
@@ -29,23 +35,27 @@ const LayoutSuspense = useSuspense(Layout);
 
 // Admin Files
 const AdminDashboardSuspense = useSuspense(AdminDashboard);
-const ClientsSuspense = useSuspense(Clients);
-const LoansSuspense = useSuspense(Loans);
-const TelecallSuspense = useSuspense(Telecall);
+const SubjectSuspense = useSuspense(Subject);
+const SemesterSuspense = useSuspense(Semester);
+const ResultSuspense = useSuspense(Result);
+const PaperSuspense = useSuspense(Paper);
+const ManualSuspense = useSuspense(Manual);
+const AttendenceSuspense = useSuspense(Attendence);
+const BranchSuspense = useSuspense(Branch);
 const NotFoundPageSuspense = useSuspense(NotFoundPage);
 const UserSuspense = useSuspense(User);
-const AddLoanSuspense = useSuspense(AddLoan);
-const AddTelecallSuspense = useSuspense(AddTelecall);
-const AddUserSuspense = useSuspense(AddUser);
-const AddClientSuspense = useSuspense(AddClient);
-const ViewLoanSuspense = useSuspense(ViewLoan);
-const ReportsSuspense = useSuspense(Reports);
 const LoginSuspense = useSuspense(Login);
 const ForgotSuspense = useSuspense(Forgot);
 const PasswordResetSuspense = useSuspense(PasswordReset);
-const ManageDataSuspense = useSuspense(ManageData);
+const AddUserSuspense = useSuspense(AddUser);
 const ProfileSuspense = useSuspense(UserProfile);
-const FilesSuspense = useSuspense(File);
+const AddBranchSuspense = useSuspense(AddBranch);
+const AddSemesterSuspense = useSuspense(AddSemester);
+const AddSubjectSuspense = useSuspense(AddSubject);
+const AddPaperSuspense = useSuspense(AddPaper);
+const AddManualSuspense = useSuspense(AddManual);
+const AddAttendenceSuspense = useSuspense(AddAttendence);
+const AddResultSuspense = useSuspense(AddResult);
 
 function AppRoute() {
   const { authorized, role } = useSelector((state) => state.auth);
@@ -59,38 +69,66 @@ function AppRoute() {
               index
               element={<AdminDashboardSuspense />}
             />
-            <Route path="/dashboard/clients" element={<ClientsSuspense />} />
+            <Route path="/dashboard/branch" element={<BranchSuspense />} />
+            <Route path="/dashboard/subject" element={<SubjectSuspense />} />
+            <Route path="/dashboard/semester" element={<SemesterSuspense />} />
+            <Route path="/dashboard/result" element={<ResultSuspense />} />
+            <Route path="/dashboard/paper" element={<PaperSuspense />} />
+            <Route path="/dashboard/manual" element={<ManualSuspense />} />
             <Route
-              path="/dashboard/clients/edit/:clientId"
-              element={<AddClientSuspense />}
+              path="/dashboard/attendence"
+              element={<AttendenceSuspense />}
             />
-            <Route path="/dashboard/files" element={<FilesSuspense />} />
-            <Route path="/dashboard/loans" element={<LoansSuspense />} />
-            <Route path="/dashboard/telecall" element={<TelecallSuspense />} />
             <Route path="/dashboard/users" element={<UserSuspense />} />
+            <Route
+              path="/dashboard/branch/add"
+              element={<AddBranchSuspense />}
+            />
+            <Route
+              path="/dashboard/subject/add"
+              element={<AddSubjectSuspense />}
+            />
+            <Route
+              path="/dashboard/attendence/add"
+              element={<AddAttendenceSuspense />}
+            />
+
+            <Route
+              path="/dashboard/semester/add"
+              element={<AddSemesterSuspense />}
+            />
+            <Route path="/dashboard/paper/add" element={<AddPaperSuspense />} />
+            <Route
+              path="/dashboard/manual/add"
+              element={<AddManualSuspense />}
+            />
+            <Route
+              path="/dashboard/result/add"
+              element={<AddResultSuspense />}
+            />
+            <Route
+              path="/dashboard/result/edit/:resultId"
+              element={<AddResultSuspense />}
+            />
+            <Route
+              path="/dashboard/semester/edit/:semesterId"
+              element={<AddSemesterSuspense />}
+            />
+            <Route
+              path="/dashboard/branch/edit/:branchId"
+              element={<AddBranchSuspense />}
+            />
+            <Route
+              path="/dashboard/subject/edit/:subjectId"
+              element={<AddSubjectSuspense />}
+            />
+
             <Route
               path="/dashboard/users/profile/:id"
               element={<ProfileSuspense />}
             />
-            <Route path="/dashboard/loans/add" element={<AddLoanSuspense />} />
-            <Route
-              path="/dashboard/telecall/add"
-              element={<AddTelecallSuspense />}
-            />
             <Route path="/dashboard/users/add" element={<AddUserSuspense />} />
-            <Route
-              path="/dashboard/clients/add"
-              element={<AddClientSuspense />}
-            />
-            <Route
-              path="/dashboard/loans/view/:loanId"
-              element={<ViewLoanSuspense />}
-            />
-            <Route path="/dashboard/reports" element={<ReportsSuspense />} />
-            <Route
-              path="/dashboard/manage-data"
-              element={<ManageDataSuspense />}
-            />
+
             <Route path="*" element={<NotFoundPageSuspense />} />
           </Route>
         ) : (

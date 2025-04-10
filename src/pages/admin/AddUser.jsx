@@ -29,11 +29,7 @@ const RegisterUser = () => {
       phone: "",
       role: "",
       adhaarNumber: "",
-      panNo: "",
       profilePicture: "",
-      adhaarFront: "",
-      adhaarBack: "",
-      panFront: "",
     },
     validationSchema: registerSchema,
     onSubmit: async (values) => {
@@ -99,8 +95,8 @@ const RegisterUser = () => {
             onBlur={handleBlur}
             options={[
               { value: "admin", label: "Admin" },
-              { value: "agent", label: "Agent" },
-              { value: "telecaller", label: "Telecaller" },
+              { value: "staff", label: "Staff" },
+              { value: "student", label: "Student" },
             ]}
             errors={errors.role}
             touched={touched.role}
@@ -153,17 +149,6 @@ const RegisterUser = () => {
           />
 
           <TextInput
-            name="panNo"
-            label="PAN Number"
-            placeholder="Enter your PAN number"
-            value={values.panNo}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            errors={errors.panNo}
-            touched={touched.panNo}
-          />
-
-          <TextInput
             name="adhaarNumber"
             label="Adhaar Number"
             placeholder="Enter your Adhaar number"
@@ -173,39 +158,14 @@ const RegisterUser = () => {
             errors={errors.adhaarNumber}
             touched={touched.adhaarNumber}
           />
-
-          <UploadImage
-            label="Upload PAN Card Front Image"
-            Url={values.panFront}
-            setUrl={(file) => setFieldValue("panFront", file)}
-            errors={errors.panFront}
-            touched={touched.panFront}
-          />
-
-          <UploadImage
-            label="Upload Adhaar Card Front Image"
-            Url={values.adhaarFront}
-            setUrl={(file) => setFieldValue("adhaarFront", file)}
-            errors={errors.adhaarFront}
-            touched={touched.adhaarFront}
-          />
-
-          <UploadImage
-            label="Upload Adhaar Card Back Image"
-            Url={values.adhaarBack}
-            setUrl={(file) => setFieldValue("adhaarBack", file)}
-            errors={errors.adhaarBack}
-            touched={touched.adhaarBack}
-          />
-
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 text-white py-2"
-            loading={isLoading}
-          >
-            Register
-          </Button>
         </div>
+        <Button
+          type="submit"
+          className="w-3/12 mt-5 bg-blue-600 text-white py-2 rounded-full"
+          loading={isLoading}
+        >
+          Register
+        </Button>
       </form>
     </div>
   );

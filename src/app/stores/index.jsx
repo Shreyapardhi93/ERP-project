@@ -2,47 +2,59 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { authApi } from "../../features/auth/api/AuthApi";
 import { userApi } from "../../features/auth/api/userApi";
-import { clientApi } from "../../features/client/api/clientApi";
-import { loanApi } from "../../features/loan/api/loanApi";
-import { telecallApi } from "../../features/telecall/api/teleCallApi";
 
 //slices
 
 import authSlice from "../../features/auth/slice/authSlice";
-import clientSlice from "../../features/client/slice/clientSlice";
-import loanSlice from "../../features/loan/slice/loanSlice";
-import teleSlice from "../../features/telecall/slice/teleSlice";
+import branchSlice from "../../features/branch/slice/branchSlice";
+import subjectSlice from "../../features/subject/slice/subjectSlice";
+import semesterSlice from "../../features/semester/slice/semesterSlice";
+import manualSlice from "../../features/manual/slice/manualSlice";
+import paperSlice from "../../features/paper/slice/paperSlice";
 import userSlice from "../../features/auth/slice/userSlice";
-import reportSlice from "../../features/reports/slice/reportSlice";
-import fileSlice from "../../features/file/slice/fileSlice";
-import { reportApi } from "../../features/reports/api/reportApi";
-import { fileApi } from "../../features/file/api/fileApi";
+import attendenceSlice from "../../features/attendance/slice/attendanceSlice";
+import resultSlice from "../../features/result/slice/resultSlice";
+
+import { branchApi } from "../../features/branch/api/branchApi";
+import { subjectApi } from "../../features/subject/api/subjectApi";
+import { semesterApi } from "../../features/semester/api/semesterApi";
+import { manualApi } from "../../features/manual/api/manualApi";
+import { paperApi } from "../../features/paper/api/paperApi";
+import { attendenceApi } from "../../features/attendance/api/attendanceApi";
+import { resultApi } from "../../features/result/api/resultApi";
 
 export const store = configureStore({
   reducer: {
     auth: authSlice,
-    client: clientSlice,
-    loan: loanSlice,
-    telecall: teleSlice,
     user: userSlice,
-    reports: reportSlice,
-    file: fileSlice,
+    branch: branchSlice,
+    subject: subjectSlice,
+    semester: semesterSlice,
+    manual: manualSlice,
+    paper: paperSlice,
+    result: resultSlice,
+    attendence: attendenceSlice,
     [authApi.reducerPath]: authApi.reducer,
+    [branchApi.reducerPath]: branchApi.reducer,
+    [subjectApi.reducerPath]: subjectApi.reducer,
+    [semesterApi.reducerPath]: semesterApi.reducer,
+    [manualApi.reducerPath]: manualApi.reducer,
+    [paperApi.reducerPath]: paperApi.reducer,
     [userApi.reducerPath]: userApi.reducer,
-    [clientApi.reducerPath]: clientApi.reducer,
-    [loanApi.reducerPath]: loanApi.reducer,
-    [telecallApi.reducerPath]: telecallApi.reducer,
-    [reportApi.reducerPath]: reportApi.reducer,
-    [fileApi.reducerPath]: fileApi.reducer,
+    [attendenceApi.reducerPath]: attendenceApi.reducer,
+    [resultApi.reducerPath]: resultApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
       authApi.middleware,
       userApi.middleware,
-      clientApi.middleware,
-      loanApi.middleware,
-      telecallApi.middleware,
-      reportApi.middleware,
-      fileApi.middleware
+      branchApi.middleware,
+      subjectApi.middleware,
+      semesterApi.middleware,
+      manualApi.middleware,
+      paperApi.middleware,
+      attendenceApi.middleware,
+      resultApi.middleware
+      // Add the API middleware
     ), // Add the API middleware
 });

@@ -19,7 +19,7 @@ function Dropdown({ className, options, onChange, placeholder, ...props }) {
         </SelectTrigger>
         <SelectContent>
           {options?.map((option, index) => (
-            <SelectItem key={index} value={option.value}>
+            <SelectItem key={index} value={String(option?.value)}>
               {option?.label}
             </SelectItem>
           ))}
