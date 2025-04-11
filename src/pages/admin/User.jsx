@@ -13,9 +13,14 @@ const User = () => {
   const { search, filter, sort, page } = useUserParams();
   const navigate = useNavigate();
 
+  const filterObject = {
+    ...filter,
+    role: "admin",
+  };
+
   const { data: userData, isLoading } = useGetUsersQuery({
     search,
-    filter,
+    filter: filterObject,
     sort,
     page,
   });
