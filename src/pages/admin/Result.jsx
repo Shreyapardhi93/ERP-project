@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useGetResultsQuery } from "../../features/result/api/resultApi";
 import { setPage, setSearch } from "../../features/result/slice/resultSlice";
@@ -7,11 +7,13 @@ import ResultTable from "../../features/result/components/ResultTable";
 import Pagination from "@/common/components/Pagination";
 import TopHeader from "../../common/components/TopHeader";
 import { useNavigate } from "react-router-dom";
+import Filter from "../../features/result/components/Filter";
 
 const Result = () => {
   const dispatch = useDispatch();
   const { search, filter, sort, page } = useResultParams();
   const navigate = useNavigate();
+  const [isFilterOpen, setisFilterOpen] = useState(false);
 
   const { data: resultData, isLoading } = useGetResultsQuery({
     search,
@@ -33,9 +35,14 @@ const Result = () => {
         btn1Visible={true}
         btn1Fn={() => navigate("/dashboard/result/add")}
         btn2Text="Add Filter"
+        btn2Visible={true}
+        btn2Fn={() => setisFilterOpen(true)}
         handleSearch={(query) => dispatch(setSearch(query))}
       />
       <ResultTable results={results} isLoading={isLoading} />
+
+      <Filter isOpen={isFilterOpen} onClose={() => setisFilterOpen(false)} />
+
       <Pagination
         totalPages={totalPages}
         currentPage={page}

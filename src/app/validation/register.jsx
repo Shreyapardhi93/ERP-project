@@ -10,15 +10,13 @@ const registerSchema = yup.object().shape({
     .required("Role is required"),
   adhaarNumber: yup
     .string()
-    .required("Invalid Adhaar number")
-    .max(12, "Invalid Adhaar number")
-    .min(12, "Invalid Adhaar number"),
+    .matches(/^[0-9]{12}$/, "Adhaar number must be 12 digits")
+    .required("Adhaar number is required"),
   address: yup.string().required("Address is required"),
   phone: yup
     .string()
-    .max(10)
-    .required("Phone is required")
-    .min(10, "Invalid phone number"),
+    .matches(/^[0-9]{10}$/, "Phone number must be 10 digits")
+    .required("Phone is required"),
   profilePicture: yup.string().required("Profile picture is required"),
 });
 

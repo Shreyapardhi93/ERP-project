@@ -7,10 +7,13 @@ import Dropdown from "../../common/components/core/Dropdown";
 import UploadProfile from "../../common/components/core/UploadProfile";
 import registerSchema from "../../app/validation/register";
 import UploadImage from "../../common/components/core/UploadImage";
+import { useBranch } from "../../features/branch/hooks/useBranch";
+import { useSemester } from "../../features/semester/hooks/useSemester";
 
 const RegisterUser = () => {
   const [register, { isLoading }] = useRegisterMutation();
-
+  const branches = useBranch();
+  const semesters = useSemester();
   const {
     values,
     errors,
@@ -30,6 +33,8 @@ const RegisterUser = () => {
       role: "",
       adhaarNumber: "",
       profilePicture: "",
+      branch: "",
+      semester: "",
     },
     validationSchema: registerSchema,
     onSubmit: async (values) => {
@@ -42,11 +47,12 @@ const RegisterUser = () => {
         formData.append("phone", values.phone);
         formData.append("role", values.role);
         formData.append("adhaarNumber", values.adhaarNumber);
-        formData.append("panNo", values.panNo);
         formData.append("profilePicture", values.profilePicture);
-        formData.append("adhaarFront", values.adhaarFront);
-        formData.append("adhaarBack", values.adhaarBack);
-        formData.append("panFront", values.panFront);
+
+        if (values.role === "student") {
+          formData.append("branch", values.branch);
+          formData.append("semester", values.semester);
+        }
 
         const response = await register(formData);
         const { success } = response.data;
@@ -158,6 +164,36 @@ const RegisterUser = () => {
             errors={errors.adhaarNumber}
             touched={touched.adhaarNumber}
           />
+
+          {values.role === "student" && (
+            <>
+              <Dropdown
+                name="branch"
+                id="branch"
+                label="Branch"
+                placeholder="Select branch"
+                value={values.branch}
+                onChange={(val) => setFieldValue("branch", val)}
+                onBlur={handleBlur}
+                options={branches}
+                errors={errors.branch}
+                touched={touched.branch}
+              />
+
+              <Dropdown
+                name="semester"
+                id="semester"
+                label="Semester"
+                placeholder="Select semester"
+                value={values.semester}
+                onChange={(val) => setFieldValue("semester", val)}
+                onBlur={handleBlur}
+                options={semesters}
+                errors={errors.semester}
+                touched={touched.semester}
+              />
+            </>
+          )}
         </div>
         <Button
           type="submit"

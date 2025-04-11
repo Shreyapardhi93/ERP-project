@@ -1,9 +1,8 @@
 import { useGetSubjectsQuery } from "../api/subjectApi";
 
-const useSubject = () => {
+const useSubject = (filter) => {
   const { data } = useGetSubjectsQuery({
-    branch: 1,
-    semester: 3,
+    filter,
   });
   return data?.data?.records?.map((value) => {
     return {

@@ -88,8 +88,8 @@ const SemesterForm = () => {
 
         <TextInput
           name="key"
-          label="Key"
-          placeholder="Enter key"
+          label="Semester Code"
+          placeholder="Enter Semester Code"
           value={formik.values.key}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}

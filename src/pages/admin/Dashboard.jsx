@@ -32,17 +32,20 @@ function Dashboard() {
   return (
     <div className="flex space-y-8 flex-col ">
       <Loading isLoading={loading} />
-      <div className="min-h-screen bg-gray-100 p-8">
-      <h1 className="text-3xl font-bold mb-6 text-center">Dashboard Overview</h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {Object.entries(data).map(([key, value]) => (
-          <div key={key} className="bg-white shadow-lg rounded-2xl p-6 flex flex-col items-center justify-center text-center">
-            <h2 className="text-lg font-semibold text-gray-700">{key}</h2>
-            <p className="text-3xl font-bold text-blue-600 mt-2">{value}</p>
-          </div>
-        ))}
+      <div className="">
+        <h1 className="text-3xl font-bold mb-6 ">Dashboard Overview</h1>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {Object.entries(data).map(([key, value]) => (
+            <div
+              key={key}
+              className="bg-white shadow-lg rounded-2xl p-6 flex flex-col"
+            >
+              <h2 className="text-lg font-semibold text-gray-700">{key}</h2>
+              <p className="text-3xl font-bold text-blue-600 mt-2">{value}</p>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
     </div>
   );
 }

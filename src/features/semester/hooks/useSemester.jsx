@@ -1,7 +1,7 @@
 import { useGetSemestersQuery } from "../api/semesterApi";
 
-const useSemester = () => {
-  const { data } = useGetSemestersQuery();
+const useSemester = (filter) => {
+  const { data } = useGetSemestersQuery(filter);
   return data?.data?.records?.map((value) => {
     return {
       value: value?.semesterId,

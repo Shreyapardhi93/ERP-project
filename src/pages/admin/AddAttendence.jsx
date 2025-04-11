@@ -2,45 +2,44 @@ import React, { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Button } from "@/common/components/ui/button";
-import Dropdown from "@/common/components/core/Dropdown";
-import TextInput from "@/common/components/core/TextInput";
-import { useParams, useNavigate } from "react-router-dom";
-
-// Replace these with actual hooks for fetching data
-import { useBranch } from "../../features/branch/hooks/useBranch";
-import { useSemester } from "../../features/semester/hooks/useSemester";
-import { useStudent } from "../../features/auth/hooks/useStudent";
-
 import {
-  useCreateResultMutation,
-  useUpdateResultMutation,
-  useGetResultByIdQuery,
-} from "../../features/result/api/resultApi";
+  useCreateAttendanceMutation,
+  useUpdateAttendanceMutation,
+  useGetAttendanceByIdQuery,
+} from "../../features/attendance/api/attendanceApi";
+import { useNavigate, useParams } from "react-router-dom";
+import Dropdown from "@/common/components/core/Dropdown";
+import { useSemester } from "../../features/semester/hooks/useSemester";
+import { useBranch } from "../../features/branch/hooks/useBranch";
+import UploadDocument from "../../common/components/core/UploadDocument";
+import { useSubject } from "../../features/subject/hooks/useSubject";
+import TextInput from "@/common/components/core/TextInput";
 
-const ResultForm = () => {
-  const { resultId } = useParams();
+const AttendanceForm = () => {
+  const { attendanceId } = useParams();
   const navigate = useNavigate();
 
-  const [createResult, { isLoading: creating }] = useCreateResultMutation();
-  const [updateResult, { isLoading: updating }] = useUpdateResultMutation();
-  const { data: resultData, isFetching } = useGetResultByIdQuery(resultId, {
-    skip: !resultId,
-  });
+  const [createAttendance, { isLoading: creating }] =
+    useCreateAttendanceMutation();
+  const [updateAttendance, { isLoading: updating }] =
+    useUpdateAttendanceMutation();
+  const { data: attendanceData, isFetching } = useGetAttendanceByIdQuery(
+    attendanceId,
+    {
+      skip: !attendanceId,
+    }
+  );
 
-  const branches = useBranch();
   const semesters = useSemester();
-  const students = useStudent();
+  const branches = useBranch();
+  const subject = useSubject();
 
-  const isEditMode = Boolean(resultId);
+  const isEditMode = Boolean(attendanceId);
   const isLoading = creating || updating || isFetching;
 
   const validationSchema = Yup.object({
-    branch: Yup.string().required("Branch is required"),
-    semester: Yup.string().required("Semester is required"),
-    studentId: Yup.string().required("Student is required"),
-    marksObtained: Yup.number()
-      .required("Marks are required")
-      .min(0, "Marks cannot be negative"),
+    name: Yup.string().required("Attendance name is required"),
+    key: Yup.string().required("API key is required"),
   });
 
   const {
@@ -48,26 +47,29 @@ const ResultForm = () => {
     errors,
     touched,
     handleSubmit,
+    resetForm,
+    setFieldValue,
     handleBlur,
     handleChange,
-    setFieldValue,
-    resetForm,
     setValues,
   } = useFormik({
     initialValues: {
-      branch: "",
       semester: "",
-      studentId: "",
-      marksObtained: "",
+      branch: "",
+      subject: "",
+      totalStudents: "",
+      totalPresent: "",
+      totalAbsent: "",
+      totalLeave: "",
     },
-    validationSchema,
     onSubmit: async (values) => {
       try {
         let response;
+
         if (isEditMode) {
-          response = await updateResult({ id: resultId, ...values });
+          response = await updateAttendance(values);
         } else {
-          response = await createResult(values);
+          response = await createAttendance(values);
         }
 
         const { success } = response.data;
@@ -76,36 +78,46 @@ const ResultForm = () => {
           navigate("/dashboard/attendence");
         }
       } catch (error) {
-        console.error("Failed to save result:", error);
+        console.error("Failed to save attendance:", error);
       }
     },
   });
 
+  // Prefill form in edit mode
   useEffect(() => {
-    if (isEditMode && resultData?.data) {
+    if (isEditMode && attendanceData?.data) {
       setValues({
-        branch: resultData.data.branch,
-        semester: resultData.data.semester,
-        studentId: resultData.data.studentId,
-        marksObtained: resultData.data.marksObtained,
+        name: attendanceData.data.name || "",
+        key: attendanceData.data.key || "",
       });
     }
-  }, [resultData, isEditMode]);
+  }, [attendanceData, isEditMode]);
+
+  useEffect(() => {
+    const present = parseInt(values.totalPresent) || 0;
+    const absent = parseInt(values.totalAbsent) || 0;
+    const leave = parseInt(values.totalLeave) || 0;
+    const total = present + absent + leave;
+
+    setFieldValue("totalStudents", total.toString());
+  }, [values.totalPresent, values.totalAbsent, values.totalLeave]);
 
   return (
     <div className="container mx-auto p-5 max-w-md">
       <h2 className="text-xl font-semibold mb-6">
-        {isEditMode ? "Edit Result" : "Add Result"}
+        {isEditMode ? "Edit Attendance" : "Add Attendance"}
       </h2>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form className="space-y-4" onSubmit={handleSubmit}>
         <Dropdown
           name="branch"
           id="branch"
           label="Branch"
           placeholder="Select branch"
           value={values.branch}
-          onChange={(val) => setFieldValue("branch", val)}
+          onChange={(e) => {
+            setFieldValue("branch", e);
+          }}
           onBlur={handleBlur}
           options={branches}
           errors={errors.branch}
@@ -118,7 +130,9 @@ const ResultForm = () => {
           label="Semester"
           placeholder="Select semester"
           value={values.semester}
-          onChange={(val) => setFieldValue("semester", val)}
+          onChange={(e) => {
+            setFieldValue("semester", e);
+          }}
           onBlur={handleBlur}
           options={semesters}
           errors={errors.semester}
@@ -126,28 +140,64 @@ const ResultForm = () => {
         />
 
         <Dropdown
-          name="studentId"
-          id="studentId"
-          label="Student"
-          placeholder="Select student"
-          value={values.studentId}
-          onChange={(val) => setFieldValue("studentId", val)}
+          name="subject"
+          id="subject"
+          label="Subject"
+          placeholder="Select subject"
+          value={values.subject}
+          onChange={(e) => {
+            setFieldValue("subject", e);
+          }}
           onBlur={handleBlur}
-          options={students}
-          errors={errors.studentId}
-          touched={touched.studentId}
+          options={subject}
+          errors={errors.subject}
+          touched={touched.subject}
         />
 
         <TextInput
-          name="marksObtained"
-          id="marksObtained"
-          label="Marks Obtained"
-          placeholder="Enter marks"
-          value={values.marksObtained}
+          name="totalStudents"
+          id="totalStudents"
+          label="Total Students"
+          placeholder="Enter total students"
+          value={values.totalStudents}
+          readOnly={true}
           onChange={handleChange}
           onBlur={handleBlur}
-          errors={errors.marksObtained}
-          touched={touched.marksObtained}
+          errors={errors.totalStudents}
+          touched={touched.totalStudents}
+        />
+        <TextInput
+          name="totalPresent"
+          id="totalPresent"
+          label="Total Present"
+          placeholder="Enter total present"
+          value={values.totalPresent}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          errors={errors.totalPresent}
+          touched={touched.totalPresent}
+        />
+        <TextInput
+          name="totalAbsent"
+          id="totalAbsent"
+          label="Total Absent"
+          placeholder="Enter total absent"
+          value={values.totalAbsent}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          errors={errors.totalAbsent}
+          touched={touched.totalAbsent}
+        />
+        <TextInput
+          name="totalLeave"
+          id="totalLeave"
+          label="Total Leave"
+          placeholder="Enter total leave"
+          value={values.totalLeave}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          errors={errors.totalLeave}
+          touched={touched.totalLeave}
         />
 
         <Button
@@ -155,11 +205,11 @@ const ResultForm = () => {
           className="w-full bg-blue-600 text-white py-2"
           loading={isLoading}
         >
-          {isEditMode ? "Update Result" : "Add Result"}
+          {isEditMode ? "Update Attendance" : "Add Attendance"}
         </Button>
       </form>
     </div>
   );
 };
 
-export default ResultForm;
+export default AttendanceForm;

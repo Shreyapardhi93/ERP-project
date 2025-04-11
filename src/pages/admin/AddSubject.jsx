@@ -23,9 +23,6 @@ const SubjectForm = () => {
     skip: !subjectId,
   });
 
-  const semesters = useSemester();
-  const branches = useBranch();
-
   const isEditMode = Boolean(subjectId);
   const isLoading = creating || updating || isFetching;
 
@@ -49,6 +46,7 @@ const SubjectForm = () => {
       name: "",
       key: "",
       semester: "",
+      branch: "",
     },
     validationSchema,
     onSubmit: async (values) => {
@@ -72,12 +70,18 @@ const SubjectForm = () => {
     },
   });
 
+  const branches = useBranch();
+
+  const semesters = useSemester({});
+
   // Prefill form in edit mode
   useEffect(() => {
     if (isEditMode && subjectData?.data) {
       setValues({
         name: subjectData.data.name || "",
         key: subjectData.data.key || "",
+        semester: subjectData.data.semester || "",
+        branch: subjectData.data.branch || "",
       });
     }
   }, [subjectData, isEditMode]);
@@ -111,6 +115,21 @@ const SubjectForm = () => {
         />
 
         <Dropdown
+          name="branch"
+          id="branch"
+          label="Branch"
+          placeholder="Select branch"
+          value={values.branch}
+          onChange={(e) => {
+            setFieldValue("branch", e);
+          }}
+          onBlur={handleBlur}
+          options={branches}
+          errors={errors.branch}
+          touched={touched.branch}
+        />
+
+        <Dropdown
           name="semester"
           id="semester"
           label="Semester"
@@ -125,20 +144,6 @@ const SubjectForm = () => {
           touched={touched.semester}
         />
 
-        <Dropdown
-          name="branch"
-          id="branch"
-          label="Branch"
-          placeholder="Select branch"
-          value={values.branch}
-          onChange={(e) => {
-            setFieldValue("branch", e);
-          }}
-          onBlur={handleBlur}
-          options={branches}
-          errors={errors.branch}
-          touched={touched.branch}
-        />
         <Button
           type="submit"
           className="w-full bg-blue-600 text-white py-2"

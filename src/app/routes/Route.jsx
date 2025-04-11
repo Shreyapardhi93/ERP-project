@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import useSuspense from "../../common/hooks/useSuspense";
 import { useSelector } from "react-redux";
+import Student from "../../pages/admin/Student";
 
 // Admin Files
 const AdminDashboard = React.lazy(() => import("../../pages/admin/Dashboard"));
@@ -80,6 +81,7 @@ function AppRoute() {
               element={<AttendenceSuspense />}
             />
             <Route path="/dashboard/users" element={<UserSuspense />} />
+            <Route path="/dashboard/students" element={<Student />} />
             <Route
               path="/dashboard/branch/add"
               element={<AddBranchSuspense />}

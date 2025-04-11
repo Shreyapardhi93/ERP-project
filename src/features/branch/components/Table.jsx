@@ -16,7 +16,7 @@ function BranchTable({ branches, isLoading }) {
     () => [
       { name: "Serial No.", id: "serial" },
       { name: "Name", id: "name" },
-      { name: "Key", id: "key" },
+      { name: "Branch Code", id: "key" },
       { name: "Created At", id: "createdAt" },
       { name: "Action", id: "action" },
     ],
@@ -29,7 +29,7 @@ function BranchTable({ branches, isLoading }) {
       label: "Edit",
       icon: <PencilIcon />,
       onClick: (branchId) => {
-        navigate(`/dashboard/branches/edit/${branchId}`);
+        navigate(`/dashboard/branch/edit/${branchId}`);
       },
       className: "text-gray-500 hover:text-green-700",
     },

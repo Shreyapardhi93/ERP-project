@@ -10,10 +10,12 @@ import AttendanceTable from "../../features/attendance/components/AttendanceTabl
 import Pagination from "@/common/components/Pagination";
 import TopHeader from "../../common/components/TopHeader";
 import { useNavigate } from "react-router-dom";
+import Filter from "../../features/attendance/components/Filter";
 
 const Attendance = () => {
   const dispatch = useDispatch();
   const { search, filter, sort, page } = useAttendanceParams();
+  const [isFilterOpen, setisFilterOpen] = React.useState(false);
   const navigate = useNavigate();
 
   const { data: attendanceData, isLoading } = useGetAttendancesQuery({
@@ -36,8 +38,11 @@ const Attendance = () => {
         btn1Visible={true}
         btn1Fn={() => navigate("/dashboard/attendence/add")}
         btn2Text="Add Filter"
+        btn2Visible={true}
+        btn2Fn={() => setisFilterOpen(true)}
         handleSearch={(query) => dispatch(setSearch(query))}
       />
+      <Filter isOpen={isFilterOpen} onClose={() => setisFilterOpen(false)} />
       <AttendanceTable attendences={attendences} isLoading={isLoading} />
       <Pagination
         totalPages={totalPages}

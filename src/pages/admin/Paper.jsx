@@ -7,11 +7,14 @@ import PaperTable from "../../features/paper/components/PaperTable";
 import Pagination from "@/common/components/Pagination";
 import TopHeader from "../../common/components/TopHeader";
 import { useNavigate } from "react-router-dom";
+import Filter from "../../features/paper/components/Filter";
 
 const Paper = () => {
   const dispatch = useDispatch();
   const { search, filter, sort, page } = usePaperParams();
   const navigate = useNavigate();
+
+  const [isFilterOpen, setisFilterOpen] = React.useState(false);
 
   const { data: paperData, isLoading } = useGetPapersQuery({
     search,
@@ -33,8 +36,12 @@ const Paper = () => {
         btn1Visible={true}
         btn1Fn={() => navigate("/dashboard/paper/add")}
         btn2Text="Add Filter"
+        btn2Visible={true}
+        btn2Fn={() => setisFilterOpen(true)}
         handleSearch={(query) => dispatch(setSearch(query))}
       />
+      <Filter isOpen={isFilterOpen} onClose={() => setisFilterOpen(false)} />
+
       <PaperTable papers={papers} isLoading={isLoading} />
       <Pagination
         totalPages={totalPages}

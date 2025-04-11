@@ -16,7 +16,7 @@ function SemesterTable({ semesters, isLoading }) {
     () => [
       { name: "Serial No.", id: "serial" },
       { name: "Name", id: "name" },
-      { name: "Key", id: "key" },
+      { name: "Semester Code", id: "key" },
       { name: "Created At", id: "createdAt" },
       { name: "Action", id: "action" },
     ],

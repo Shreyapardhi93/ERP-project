@@ -1,10 +1,8 @@
 import { useGetUsersQuery } from "../api/userApi";
 
-const useStudent = () => {
+const useStudent = (filter) => {
   const { data } = useGetUsersQuery({
-    filter: {
-      role: "student",
-    },
+    filter,
   });
   return data?.data?.records?.map((value) => {
     return {

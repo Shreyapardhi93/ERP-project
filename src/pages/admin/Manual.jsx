@@ -7,11 +7,13 @@ import ManualTable from "../../features/manual/components/ManualTable";
 import Pagination from "@/common/components/Pagination";
 import TopHeader from "../../common/components/TopHeader";
 import { useNavigate } from "react-router-dom";
+import Filter from "../../features/manual/components/Filter";
 
 const Manual = () => {
   const dispatch = useDispatch();
   const { search, filter, sort, page } = useManualParams();
   const navigate = useNavigate();
+  const [isFilterOpen, setisFilterOpen] = React.useState(false);
 
   const { data: manualData, isLoading } = useGetManualsQuery({
     search,
@@ -33,8 +35,13 @@ const Manual = () => {
         btn1Visible={true}
         btn1Fn={() => navigate("/dashboard/manual/add")}
         btn2Text="Add Filter"
+        btn2Visible={true}
+        btn2Fn={() => setisFilterOpen(true)}
         handleSearch={(query) => dispatch(setSearch(query))}
       />
+
+      <Filter isOpen={isFilterOpen} onClose={() => setisFilterOpen(false)} />
+
       <ManualTable manuals={manuals} isLoading={isLoading} />
       <Pagination
         totalPages={totalPages}

@@ -8,20 +8,16 @@ import {
   // GalleryVerticalEnd,
   // History,
   Home,
- 
-  
   Split,
   NotepadText,
   School,
-  BookOpenCheck ,
-  FileText ,
-  FlaskConical ,
-  Users ,
-  UserPlus ,
- 
-  CalendarSync 
-
-
+  BookOpenCheck,
+  FileText,
+  FlaskConical,
+  Users,
+  UserPlus,
+  CalendarSync,
+  UserCog,
 } from "lucide-react";
 
 const adminMenu = [
@@ -44,40 +40,46 @@ const adminMenu = [
     icon: <NotepadText size={24} />,
   },
   {
-    id: 10,
+    id: 4,
     label: "Semester Managment",
     path: "/dashboard/semester",
-    icon: <School  size={24} />,
+    icon: <School size={24} />,
   },
   {
-    id: 4,
+    id: 5,
     label: "Result Managment",
     path: "/dashboard/result",
-    icon: <BookOpenCheck  size={24} />,
-  },
-  {
-    id: 12,
-    label: "Paper Managment",
-    path: "/dashboard/paper",
-    icon: <FileText  size={24} />,
-  },
-  {
-    id: 12,
-    label: "Manual Managment",
-    path: "/dashboard/manual",
-    icon: <FlaskConical  size={24} />,
-  },
-  {
-    id: 13,
-    label: "Attendence Managment",
-    path: "/dashboard/attendence",
-    icon: <CalendarSync   size={24} />,
+    icon: <BookOpenCheck size={24} />,
   },
   {
     id: 6,
+    label: "Paper Managment",
+    path: "/dashboard/paper",
+    icon: <FileText size={24} />,
+  },
+  {
+    id: 7,
+    label: "Manual Managment",
+    path: "/dashboard/manual",
+    icon: <FlaskConical size={24} />,
+  },
+  {
+    id: 8,
+    label: "Attendence Managment",
+    path: "/dashboard/attendence",
+    icon: <CalendarSync size={24} />,
+  },
+  {
+    id: 9,
     label: "Users",
     path: "/dashboard/users",
-    icon: <UserPlus  size={24} />,
+    icon: <UserPlus size={24} />,
+  },
+  {
+    id: 10,
+    label: "Students",
+    path: "/dashboard/students",
+    icon: <UserCog size={20} />,
   },
   // {
   //   id: 7,

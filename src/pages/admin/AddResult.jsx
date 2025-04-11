@@ -27,10 +27,6 @@ const ResultForm = () => {
     skip: !resultId,
   });
 
-  const branches = useBranch();
-  const semesters = useSemester();
-  const students = useStudent();
-
   const isEditMode = Boolean(resultId);
   const isLoading = creating || updating || isFetching;
 
@@ -80,6 +76,22 @@ const ResultForm = () => {
       }
     },
   });
+
+  const branches = useBranch();
+  const semesters = useSemester();
+
+  const filter = {
+    role: "student",
+  };
+
+  if (values.branch) {
+    filter.branch = values.branch;
+  }
+  if (values.semester) {
+    filter.semester = values.semester;
+  }
+
+  const students = useStudent(filter);
 
   useEffect(() => {
     if (isEditMode && resultData?.data) {
