@@ -18,6 +18,7 @@ import {
   UserPlus,
   CalendarSync,
   UserCog,
+  CalendarCheck,
 } from "lucide-react";
 
 const adminMenu = [
@@ -80,6 +81,12 @@ const adminMenu = [
     label: "Students",
     path: "/dashboard/students",
     icon: <UserCog size={20} />,
+  },
+  {
+    id: 11,
+    label: "Time Table",
+    path: "/dashboard/timetable",
+    icon: <CalendarCheck size={20} />,
   },
   // {
   //   id: 7,

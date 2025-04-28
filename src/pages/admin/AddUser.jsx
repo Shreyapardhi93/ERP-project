@@ -101,7 +101,7 @@ const RegisterUser = () => {
             onBlur={handleBlur}
             options={[
               { value: "admin", label: "Admin" },
-              { value: "staff", label: "Staff" },
+              { value: "faculty", label: "faculty" },
               { value: "student", label: "Student" },
             ]}
             errors={errors.role}

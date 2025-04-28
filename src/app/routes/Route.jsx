@@ -19,9 +19,7 @@ const AddSemester = React.lazy(() => import("../../pages/admin/AddSemster"));
 const AddSubject = React.lazy(() => import("../../pages/admin/AddSubject"));
 const AddResult = React.lazy(() => import("../../pages/admin/AddResult"));
 const AddPaper = React.lazy(() => import("../../pages/admin/AddPaper"));
-const AddAttendence = React.lazy(() =>
-  import("../../pages/admin/AddAttendence")
-);
+const AddAttendence = React.lazy(() => import("../../pages/admin/AddAttendence"));
 const AddManual = React.lazy(() => import("../../pages/admin/AddManual"));
 const User = React.lazy(() => import("../../pages/admin/User"));
 const AddUser = React.lazy(() => import("../../pages/admin/AddUser"));
@@ -32,10 +30,12 @@ const PasswordReset = React.lazy(() =>
 );
 const NotFoundPage = React.lazy(() => import("../../pages/public/NotFound"));
 const Layout = React.lazy(() => import("../../pages/layouts/Layout"));
+const AddTimeTable = React.lazy(() => import("../../pages/admin/AddTimeTable"));
 const LayoutSuspense = useSuspense(Layout);
 
 // Admin Files
 const AdminDashboardSuspense = useSuspense(AdminDashboard);
+const AddTimeTableSuspense = useSuspense(AddTimeTable);
 const SubjectSuspense = useSuspense(Subject);
 const SemesterSuspense = useSuspense(Semester);
 const ResultSuspense = useSuspense(Result);
@@ -76,6 +76,7 @@ function AppRoute() {
             <Route path="/dashboard/result" element={<ResultSuspense />} />
             <Route path="/dashboard/paper" element={<PaperSuspense />} />
             <Route path="/dashboard/manual" element={<ManualSuspense />} />
+            <Route path="/dashboard/timetable" element={<AddTimeTableSuspense />} />
             <Route
               path="/dashboard/attendence"
               element={<AttendenceSuspense />}

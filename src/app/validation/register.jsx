@@ -6,7 +6,7 @@ const registerSchema = yup.object().shape({
   password: yup.string().min(8).required("Password is required"),
   role: yup
     .string()
-    .oneOf(["admin", "student", "staff"], "Invalid role")
+    .oneOf(["admin", "student", "faculty"], "Invalid role")
     .required("Role is required"),
   adhaarNumber: yup
     .string()
