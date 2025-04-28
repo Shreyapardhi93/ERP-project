@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Button } from "@/common/components/ui/button";
@@ -13,6 +13,8 @@ import { useSemester } from "../../features/semester/hooks/useSemester";
 import { useBranch } from "../../features/branch/hooks/useBranch";
 import { useSubject } from "../../features/subject/hooks/useSubject";
 import TextInput from "@/common/components/core/TextInput";
+import { useGetUsersQuery } from "../../features/auth/api/userApi";
+import { useUserParams } from "../../features/auth/hooks/useUserParams";
 
 const AttendanceForm = () => {
   const { attendanceId } = useParams();
@@ -29,17 +31,33 @@ const AttendanceForm = () => {
   const isEditMode = Boolean(attendanceId);
   const isLoading = creating || updating || isFetching;
 
+  const { search, filter, sort, page } = useUserParams();
+  const filterObject = { ...filter, role: "student" };
+  const { data: userData, isLoading: userLoading } = useGetUsersQuery({
+    search,
+    filter: filterObject,
+    sort,
+    page,
+  });
+
+  const users = userData?.data?.records || [];
+
+  const [selectedStudents, setSelectedStudents] = useState([]);
+
+  const handleStudentToggle = (userId) => {
+    setSelectedStudents((prevSelected) =>
+      prevSelected.includes(userId)
+        ? prevSelected.filter((id) => id !== userId)
+        : [...prevSelected, userId]
+    );
+  };
+
+  const isStudentSelected = (userId) => selectedStudents.includes(userId);
+
   const validationSchema = Yup.object({
     branch: Yup.string().required("Branch is required"),
     semester: Yup.string().required("Semester is required"),
     subjects: Yup.array().of(Yup.string().required("Subject is required")),
-    students: Yup.array().of(
-      Yup.object({
-        totalPresent: Yup.number(),
-        totalAbsent: Yup.number(),
-        totalLeave: Yup.number(),
-      })
-    ),
     isLab: Yup.boolean().required("IsLab is required"),
   });
 
@@ -58,17 +76,20 @@ const AttendanceForm = () => {
       semester: "",
       branch: "",
       subjects: [""],
-      students: [{ totalPresent: "", totalAbsent: "", totalLeave: "" }],
       isLab: false,
     },
     validationSchema,
     onSubmit: async (values) => {
       try {
+        const payload = {
+          ...values,
+          students: selectedStudents, // sending selected student userIds
+        };
         let response;
         if (isEditMode) {
-          response = await updateAttendance(values);
+          response = await updateAttendance(payload);
         } else {
-          response = await createAttendance(values);
+          response = await createAttendance(payload);
         }
         const { success } = response.data;
         if (success) {
@@ -87,7 +108,6 @@ const AttendanceForm = () => {
         semester: attendanceData.data.semester || "",
         branch: attendanceData.data.branch || "",
         subjects: attendanceData.data.subjects || [""],
-        students: attendanceData.data.students || [{ totalPresent: "", totalAbsent: "", totalLeave: "" }],
         isLab: attendanceData.data.isLab || false,
       });
     }
@@ -159,53 +179,33 @@ const AttendanceForm = () => {
           </Button>
         </div>
 
-        {/* Students Dynamic Fields */}
-        <div>
-          <label className="block mb-2 font-medium mt-6">Students</label>
-          {values.students.map((student, index) => (
-            <div key={index} className="space-y-2 mb-4 border p-3 rounded">
-              <TextInput
-                name={`students.${index}.totalPresent`}
-                label="Total Present"
-                value={student.totalPresent}
-                onChange={handleChange}
-                onBlur={handleBlur}
-              />
-              <TextInput
-                name={`students.${index}.totalAbsent`}
-                label="Total Absent"
-                value={student.totalAbsent}
-                onChange={handleChange}
-                onBlur={handleBlur}
-              />
-              <TextInput
-                name={`students.${index}.totalLeave`}
-                label="Total Leave"
-                value={student.totalLeave}
-                onChange={handleChange}
-                onBlur={handleBlur}
-              />
-              <Button
-                type="button"
-                className="bg-red-500 text-white mt-2"
-                onClick={() => {
-                  const newStudents = values.students.filter((_, i) => i !== index);
-                  setFieldValue("students", newStudents);
-                }}
-              >
-                Remove Student
-              </Button>
+        {/* Students List From API */}
+        <div className="mt-6">
+          <label className="block mb-2 font-medium">Students</label>
+          {userLoading ? (
+            <p>Loading students...</p>
+          ) : (
+            <div className="space-y-2">
+              {users.map((user) => (
+                <div
+                  key={user.userId}
+                  className={`border p-3 rounded shadow-sm flex items-center justify-between cursor-pointer ${isStudentSelected(user.userId) ? "bg-green-100" : ""}`}
+                  onClick={() => handleStudentToggle(user.userId)}
+                >
+                  <div>
+                    <span className="block font-medium">{user.name}</span>
+                    <span className="text-gray-500 text-sm">{user.email}</span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={isStudentSelected(user.userId)}
+                    readOnly
+                    className="w-5 h-5"
+                  />
+                </div>
+              ))}
             </div>
-          ))}
-          <Button
-            type="button"
-            className="bg-green-600 text-white"
-            onClick={() =>
-              setFieldValue("students", [...values.students, { totalPresent: "", totalAbsent: "", totalLeave: "" }])
-            }
-          >
-            + Add Student
-          </Button>
+          )}
         </div>
 
         {/* Is Lab Field */}
