@@ -15,13 +15,10 @@ function AttendanceTable({ attendences, isLoading }) {
   const tableHeaders = useMemo(
     () => [
       { name: "Serial No.", id: "serial" },
-      { name: "Subject", id: "subject" },
-      { name: "Branch", id: "branch" },
-      { name: "Semester", id: "semester" },
+      { name: "Student Name", id: "name" },
       { name: "Total", id: "total" },
       { name: "present", id: "present" },
       { name: "Absent", id: "absent" },
-      { name: "Leave", id: "leave" },
       { name: "Created At", id: "createdAt" },
       { name: "Action", id: "action" },
     ],
@@ -50,13 +47,10 @@ function AttendanceTable({ attendences, isLoading }) {
   const tableRow = ({ row, index }) => (
     <TableRow hover role="checkbox" tabIndex={-1} key={row?.courseId}>
       <TableCell>{index + 1}</TableCell>
-      <TableCell>{row?.subjectDetails?.name}</TableCell>
-      <TableCell>{row?.branchDetails?.name}</TableCell>
-      <TableCell>{row?.semesterDetails?.name}</TableCell>
+      <TableCell>{row?.students?.name}</TableCell>
       <TableCell>{row?.totalStudents}</TableCell>
       <TableCell>{row?.totalPresent}</TableCell>
       <TableCell>{row?.totalAbsent}</TableCell>
-      <TableCell>{row?.totalLeave}</TableCell>
       <TableCell>{formateDate(row?.createdAt)}</TableCell>
       <TableCell>
         <Action actions={actions} id={row?.attendenceId} />

@@ -20,9 +20,14 @@ const AttendanceForm = () => {
   const { attendanceId } = useParams();
   const navigate = useNavigate();
 
-  const [createAttendance, { isLoading: creating }] = useCreateAttendanceMutation();
-  const [updateAttendance, { isLoading: updating }] = useUpdateAttendanceMutation();
-  const { data: attendanceData, isFetching } = useGetAttendanceByIdQuery(attendanceId, { skip: !attendanceId });
+  const [createAttendance, { isLoading: creating }] =
+    useCreateAttendanceMutation();
+  const [updateAttendance, { isLoading: updating }] =
+    useUpdateAttendanceMutation();
+  const { data: attendanceData, isFetching } = useGetAttendanceByIdQuery(
+    attendanceId,
+    { skip: !attendanceId }
+  );
 
   const semesters = useSemester();
   const branches = useBranch();
@@ -57,7 +62,7 @@ const AttendanceForm = () => {
   const validationSchema = Yup.object({
     branch: Yup.string().required("Branch is required"),
     semester: Yup.string().required("Semester is required"),
-    subjects: Yup.array().of(Yup.string().required("Subject is required")),
+    subject: Yup.string().required("Subject is required"),
     isLab: Yup.boolean().required("IsLab is required"),
   });
 
@@ -75,7 +80,7 @@ const AttendanceForm = () => {
     initialValues: {
       semester: "",
       branch: "",
-      subjects: [""],
+      subject: " ",
       isLab: false,
     },
     validationSchema,
@@ -115,7 +120,9 @@ const AttendanceForm = () => {
 
   return (
     <div className="container mx-auto p-5 max-w-md">
-      <h2 className="text-xl font-semibold mb-6">{isEditMode ? "Edit Attendance" : "Add Attendance"}</h2>
+      <h2 className="text-xl font-semibold mb-6">
+        {isEditMode ? "Edit Attendance" : "Add Attendance"}
+      </h2>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <Dropdown
@@ -144,68 +151,43 @@ const AttendanceForm = () => {
           touched={touched.semester}
         />
 
-        {/* Subjects Dynamic Fields */}
-        <div>
-          <label className="block mb-2 font-medium">Subjects</label>
-          {values.subjects.map((subject, index) => (
-            <div key={index} className="flex items-center space-x-2 mb-2">
-              <Dropdown
-                name={`subjects.${index}`}
-                value={subject}
-                onChange={(e) => setFieldValue(`subjects.${index}`, e)}
-                options={subjectsList}
-                placeholder="Select subject"
-                errors={errors?.subjects?.[index]}
-                touched={touched?.subjects?.[index]}
-              />
-              <Button
-                type="button"
-                className="bg-red-500 text-white"
-                onClick={() => {
-                  const newSubjects = values.subjects.filter((_, i) => i !== index);
-                  setFieldValue("subjects", newSubjects);
-                }}
-              >
-                Remove
-              </Button>
-            </div>
-          ))}
-          <Button
-            type="button"
-            className="bg-green-600 text-white"
-            onClick={() => setFieldValue("subjects", [...values.subjects, ""])}
-          >
-            + Add Subject
-          </Button>
-        </div>
+        <Dropdown
+          name={`subject`}
+          value={values.subject}
+          onChange={(e) => setFieldValue(`subject`, e)}
+          options={subjectsList}
+          placeholder="Select subject"
+          errors={errors?.subject}
+          touched={touched?.subject}
+        />
 
         {/* Students List From API */}
-        <div className="mt-6">
-          <label className="block mb-2 font-medium">Students</label>
-          {userLoading ? (
-            <p>Loading students...</p>
-          ) : (
-            <div className="space-y-2">
-              {users.map((user) => (
-                <div
-                  key={user.userId}
-                  className={`border p-3 rounded shadow-sm flex items-center justify-between cursor-pointer ${isStudentSelected(user.userId) ? "bg-green-100" : ""}`}
-                  onClick={() => handleStudentToggle(user.userId)}
-                >
-                  <div>
-                    <span className="block font-medium">{user.name}</span>
-                    <span className="text-gray-500 text-sm">{user.email}</span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={isStudentSelected(user.userId)}
-                    readOnly
-                    className="w-5 h-5"
-                  />
-                </div>
-              ))}
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          {users.map((user) => (
+            <div
+              key={user.userId}
+              className={`border rounded-lg p-3 shadow-sm flex flex-col items-center justify-center cursor-pointer text-center transition duration-200 ${
+                isStudentSelected(user.userId)
+                  ? "bg-green-200 border-green-500"
+                  : "bg-white hover:bg-gray-100"
+              }`}
+              onClick={() => handleStudentToggle(user.userId)}
+            >
+              <input
+                type="checkbox"
+                checked={isStudentSelected(user.userId)}
+                readOnly
+                className="mb-2 w-4 h-4"
+              />
+              <span className="font-medium text-sm truncate w-full">
+                {user.name}
+              </span>
+              <span className="text-xs text-gray-500 truncate w-full">
+                {user.email}
+              </span>
             </div>
-          )}
+          ))}
         </div>
 
         {/* Is Lab Field */}
@@ -226,7 +208,11 @@ const AttendanceForm = () => {
           />
         </div>
 
-        <Button type="submit" className="w-full bg-blue-600 text-white py-2" loading={isLoading}>
+        <Button
+          type="submit"
+          className="w-full bg-blue-600 text-white py-2"
+          loading={isLoading}
+        >
           {isEditMode ? "Update Attendance" : "Add Attendance"}
         </Button>
       </form>

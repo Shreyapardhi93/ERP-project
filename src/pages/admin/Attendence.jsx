@@ -9,7 +9,7 @@ import { useAttendanceParams } from "../../features/attendance/hooks/useAttendan
 import AttendanceTable from "../../features/attendance/components/AttendanceTable";
 import Pagination from "@/common/components/Pagination";
 import TopHeader from "../../common/components/TopHeader";
-import { useNavigate } from "react-router-dom";
+import { data, useNavigate } from "react-router-dom";
 import Filter from "../../features/attendance/components/Filter";
 
 const Attendance = () => {
@@ -28,6 +28,9 @@ const Attendance = () => {
   const attendences = attendanceData?.data?.records || [];
   const totalPages = attendanceData?.data?.totalPages || 0;
 
+  console.log("====================================");
+  console.log(attendanceData);
+  console.log("====================================");
   return (
     <div className="px-5">
       <TopHeader
