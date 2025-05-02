@@ -80,7 +80,7 @@ const AttendanceForm = () => {
     initialValues: {
       semester: "",
       branch: "",
-      subject: " ",
+      subject: "",
       isLab: false,
     },
     validationSchema,
@@ -112,7 +112,7 @@ const AttendanceForm = () => {
       setValues({
         semester: attendanceData.data.semester || "",
         branch: attendanceData.data.branch || "",
-        subjects: attendanceData.data.subjects || [""],
+        subjects: attendanceData.data.subjects,
         isLab: attendanceData.data.isLab || false,
       });
     }
