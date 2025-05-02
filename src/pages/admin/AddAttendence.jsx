@@ -75,7 +75,7 @@ const AttendanceForm = () => {
     initialValues: {
       semester: "",
       branch: "",
-      subjects: [""],
+      subject: "",
       isLab: false,
     },
     validationSchema,
@@ -107,7 +107,7 @@ const AttendanceForm = () => {
       setValues({
         semester: attendanceData.data.semester || "",
         branch: attendanceData.data.branch || "",
-        subjects: attendanceData.data.subjects || [""],
+        subjects: attendanceData.data.subjects ,
         isLab: attendanceData.data.isLab || false,
       });
     }
@@ -145,40 +145,17 @@ const AttendanceForm = () => {
         />
 
         {/* Subjects Dynamic Fields */}
-        <div>
-          <label className="block mb-2 font-medium">Subjects</label>
-          {values.subjects.map((subject, index) => (
-            <div key={index} className="flex items-center space-x-2 mb-2">
+      
               <Dropdown
-                name={`subjects.${index}`}
-                value={subject}
-                onChange={(e) => setFieldValue(`subjects.${index}`, e)}
+                name={`subject`}
+                value={values.subject}
+                onChange={(e) => setFieldValue(`subject`, e)}
                 options={subjectsList}
                 placeholder="Select subject"
-                errors={errors?.subjects?.[index]}
-                touched={touched?.subjects?.[index]}
+                errors={errors?.subject}
+                touched={touched?.subject}
               />
-              <Button
-                type="button"
-                className="bg-red-500 text-white"
-                onClick={() => {
-                  const newSubjects = values.subjects.filter((_, i) => i !== index);
-                  setFieldValue("subjects", newSubjects);
-                }}
-              >
-                Remove
-              </Button>
-            </div>
-          ))}
-          <Button
-            type="button"
-            className="bg-green-600 text-white"
-            onClick={() => setFieldValue("subjects", [...values.subjects, ""])}
-          >
-            + Add Subject
-          </Button>
-        </div>
-
+              
         {/* Students List From API */}
         <div className="mt-6">
           <label className="block mb-2 font-medium">Students</label>

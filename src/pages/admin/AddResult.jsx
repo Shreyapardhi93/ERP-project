@@ -1,12 +1,10 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Button } from "@/common/components/ui/button";
 import Dropdown from "@/common/components/core/Dropdown";
-import TextInput from "@/common/components/core/TextInput";
 import { useParams, useNavigate } from "react-router-dom";
 
-// Replace these with actual hooks for fetching data
 import { useBranch } from "../../features/branch/hooks/useBranch";
 import { useSemester } from "../../features/semester/hooks/useSemester";
 import { useStudent } from "../../features/auth/hooks/useStudent";
@@ -16,6 +14,8 @@ import {
   useUpdateResultMutation,
   useGetResultByIdQuery,
 } from "../../features/result/api/resultApi";
+
+import { useSubjectKey } from "../../features/subject/hooks/useSubject";
 
 const ResultForm = () => {
   const { resultId } = useParams();
@@ -30,21 +30,22 @@ const ResultForm = () => {
   const isEditMode = Boolean(resultId);
   const isLoading = creating || updating || isFetching;
 
+  const branches = useBranch();
+  const semesters = useSemester();
+  const subjectList = useSubjectKey();
+  const [studentMarks, setStudentMarks] = useState({});
+
   const validationSchema = Yup.object({
     branch: Yup.string().required("Branch is required"),
     semester: Yup.string().required("Semester is required"),
-    studentId: Yup.string().required("Student is required"),
-    marksObtained: Yup.number()
-      .required("Marks are required")
-      .min(0, "Marks cannot be negative"),
   });
 
   const {
     values,
     errors,
     touched,
-    handleSubmit,
     handleBlur,
+    handleSubmit,
     handleChange,
     setFieldValue,
     resetForm,
@@ -53,43 +54,14 @@ const ResultForm = () => {
     initialValues: {
       branch: "",
       semester: "",
-      studentId: "",
-      marksObtained: "",
     },
     validationSchema,
-    onSubmit: async (values) => {
-      try {
-        let response;
-        if (isEditMode) {
-          response = await updateResult({ id: resultId, ...values });
-        } else {
-          response = await createResult(values);
-        }
-
-        const { success } = response.data;
-        if (success) {
-          resetForm();
-          navigate("/dashboard/result");
-        }
-      } catch (error) {
-        console.error("Failed to save result:", error);
-      }
-    },
+    onSubmit: () => {}, // Actual submission handled separately
   });
 
-  const branches = useBranch();
-  const semesters = useSemester();
-
-  const filter = {
-    role: "student",
-  };
-
-  if (values.branch) {
-    filter.branch = values.branch;
-  }
-  if (values.semester) {
-    filter.semester = values.semester;
-  }
+  const filter = { role: "student" };
+  if (values.branch) filter.branch = values.branch;
+  if (values.semester) filter.semester = values.semester;
 
   const students = useStudent(filter);
 
@@ -98,14 +70,50 @@ const ResultForm = () => {
       setValues({
         branch: resultData.data.branch,
         semester: resultData.data.semester,
-        studentId: resultData.data.studentId,
-        marksObtained: resultData.data.marksObtained,
       });
+
+      const initialMarks = {};
+      resultData.data.results?.forEach((item) => {
+        initialMarks[item.studentId] = item.marks;
+      });
+      setStudentMarks(initialMarks);
     }
   }, [resultData, isEditMode]);
 
+  const handleMarksChange = (studentId, subjectCode, value) => {
+    setStudentMarks((prev) => ({
+      ...prev,
+      [studentId]: {
+        ...prev[studentId],
+        [subjectCode]: value,
+      },
+    }));
+  };
+
+  const onSubmit = async () => {
+    try {
+      const payload = Object.entries(studentMarks).map(([studentId, marks]) => ({
+        studentId,
+        branch: values.branch,
+        semester: values.semester,
+        marks,
+      }));
+
+      const response = isEditMode
+        ? await updateResult({ id: resultId, results: payload })
+        : await createResult({ results: payload });
+
+      if (response?.data?.success) {
+        resetForm();
+        navigate("/dashboard/result");
+      }
+    } catch (error) {
+      console.error("Failed to submit result:", error);
+    }
+  };
+
   return (
-    <div className="container mx-auto p-5 max-w-md">
+    <div className="container mx-auto p-5 max-w-7xl">
       <h2 className="text-xl font-semibold mb-6">
         {isEditMode ? "Edit Result" : "Add Result"}
       </h2>
@@ -137,37 +145,53 @@ const ResultForm = () => {
           touched={touched.semester}
         />
 
-        <Dropdown
-          name="studentId"
-          id="studentId"
-          label="Student"
-          placeholder="Select student"
-          value={values.studentId}
-          onChange={(val) => setFieldValue("studentId", val)}
-          onBlur={handleBlur}
-          options={students}
-          errors={errors.studentId}
-          touched={touched.studentId}
-        />
-
-        <TextInput
-          name="marksObtained"
-          id="marksObtained"
-          label="Marks Obtained"
-          placeholder="Enter marks"
-          value={values.marksObtained}
-          onChange={handleChange}
-          onBlur={handleBlur}
-          errors={errors.marksObtained}
-          touched={touched.marksObtained}
-        />
+        {students?.length > 0 && subjectList?.length > 0 && (
+          <div className="overflow-x-auto mt-6 border rounded-md">
+            <table className="min-w-full border-collapse">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th className="border px-4 py-2 text-left">Student Name</th>
+                  {subjectList.map((subject) => (
+                    <th key={subject.name} className="border px-4 py-2 text-center">
+                      {subject.value}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {students.map((student) => (
+                  <tr key={student.value} className="odd:bg-white even:bg-gray-50">
+                    <td className="border px-4 py-2">{student.label}</td>
+                    {subjectList.map((subject) => (
+                      <td key={subject.value} className="border px-4 py-2 text-center">
+                        <input
+                          type="number"
+                          min="0"
+                          className="w-20 px-2 py-1 border rounded"
+                          placeholder="Marks"
+                          value={
+                            studentMarks?.[student.value]?.[subject.value] ?? ""
+                          }
+                          onChange={(e) =>
+                            handleMarksChange(student.value, subject.value, e.target.value)
+                          }
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         <Button
-          type="submit"
-          className="w-full bg-blue-600 text-white py-2"
+          type="button"
+          className="w-full bg-blue-600 text-white py-2 mt-6"
           loading={isLoading}
+          onClick={onSubmit}
         >
-          {isEditMode ? "Update Result" : "Add Result"}
+          {isEditMode ? "Update Results" : "Add Results"}
         </Button>
       </form>
     </div>
