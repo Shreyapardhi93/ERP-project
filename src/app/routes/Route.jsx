@@ -19,7 +19,9 @@ const AddSemester = React.lazy(() => import("../../pages/admin/AddSemster"));
 const AddSubject = React.lazy(() => import("../../pages/admin/AddSubject"));
 const AddResult = React.lazy(() => import("../../pages/admin/AddResult"));
 const AddPaper = React.lazy(() => import("../../pages/admin/AddPaper"));
-const AddAttendence = React.lazy(() => import("../../pages/admin/AddAttendence"));
+const AddAttendence = React.lazy(() =>
+  import("../../pages/admin/AddAttendence")
+);
 const AddManual = React.lazy(() => import("../../pages/admin/AddManual"));
 const User = React.lazy(() => import("../../pages/admin/User"));
 const AddUser = React.lazy(() => import("../../pages/admin/AddUser"));
@@ -31,6 +33,7 @@ const PasswordReset = React.lazy(() =>
 const NotFoundPage = React.lazy(() => import("../../pages/public/NotFound"));
 const Layout = React.lazy(() => import("../../pages/layouts/Layout"));
 const AddTimeTable = React.lazy(() => import("../../pages/admin/AddTimeTable"));
+const Monitroing = React.lazy(() => import("../../pages/admin/Monitoring"));
 const LayoutSuspense = useSuspense(Layout);
 
 // Admin Files
@@ -57,6 +60,7 @@ const AddPaperSuspense = useSuspense(AddPaper);
 const AddManualSuspense = useSuspense(AddManual);
 const AddAttendenceSuspense = useSuspense(AddAttendence);
 const AddResultSuspense = useSuspense(AddResult);
+const MonitoringSuspense = useSuspense(Monitroing);
 
 function AppRoute() {
   const { authorized, role } = useSelector((state) => state.auth);
@@ -76,13 +80,20 @@ function AppRoute() {
             <Route path="/dashboard/result" element={<ResultSuspense />} />
             <Route path="/dashboard/paper" element={<PaperSuspense />} />
             <Route path="/dashboard/manual" element={<ManualSuspense />} />
-            <Route path="/dashboard/timetable" element={<AddTimeTableSuspense />} />
+            <Route
+              path="/dashboard/timetable"
+              element={<AddTimeTableSuspense />}
+            />
             <Route
               path="/dashboard/attendence"
               element={<AttendenceSuspense />}
             />
             <Route path="/dashboard/users" element={<UserSuspense />} />
             <Route path="/dashboard/students" element={<Student />} />
+            <Route
+              path="/dashboard/monitoring"
+              element={<MonitoringSuspense />}
+            />
             <Route
               path="/dashboard/branch/add"
               element={<AddBranchSuspense />}

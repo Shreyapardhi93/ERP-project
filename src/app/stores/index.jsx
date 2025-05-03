@@ -14,6 +14,7 @@ import paperSlice from "../../features/paper/slice/paperSlice";
 import userSlice from "../../features/auth/slice/userSlice";
 import attendenceSlice from "../../features/attendance/slice/attendanceSlice";
 import resultSlice from "../../features/result/slice/resultSlice";
+import monitoringSlice from "../../features/monitoring/slice/monitoringSlice";
 
 import { branchApi } from "../../features/branch/api/branchApi";
 import { subjectApi } from "../../features/subject/api/subjectApi";
@@ -22,6 +23,7 @@ import { manualApi } from "../../features/manual/api/manualApi";
 import { paperApi } from "../../features/paper/api/paperApi";
 import { attendenceApi } from "../../features/attendance/api/attendanceApi";
 import { resultApi } from "../../features/result/api/resultApi";
+import { monitoringApi } from "../../features/monitoring/api/monitoringApi";
 
 export const store = configureStore({
   reducer: {
@@ -34,6 +36,7 @@ export const store = configureStore({
     paper: paperSlice,
     result: resultSlice,
     attendence: attendenceSlice,
+    monitoring: monitoringSlice,
     [authApi.reducerPath]: authApi.reducer,
     [branchApi.reducerPath]: branchApi.reducer,
     [subjectApi.reducerPath]: subjectApi.reducer,
@@ -43,6 +46,7 @@ export const store = configureStore({
     [userApi.reducerPath]: userApi.reducer,
     [attendenceApi.reducerPath]: attendenceApi.reducer,
     [resultApi.reducerPath]: resultApi.reducer,
+    [monitoringApi.reducerPath]: monitoringApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
@@ -54,7 +58,8 @@ export const store = configureStore({
       manualApi.middleware,
       paperApi.middleware,
       attendenceApi.middleware,
-      resultApi.middleware
+      resultApi.middleware,
+      monitoringApi.middleware
       // Add the API middleware
     ), // Add the API middleware
 });

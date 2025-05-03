@@ -88,6 +88,12 @@ const adminMenu = [
     path: "/dashboard/timetable",
     icon: <CalendarCheck size={20} />,
   },
+  {
+    id: 12,
+    label: "Monitoring",
+    path: "/dashboard/monitoring",
+    icon: <CalendarCheck size={20} />,
+  },
   // {
   //   id: 7,
   //   label: "Manage Data",
