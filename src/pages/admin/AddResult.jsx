@@ -15,7 +15,7 @@ import {
   useGetResultByIdQuery,
 } from "../../features/result/api/resultApi";
 
-import { useSubjectKey } from "../../features/subject/hooks/useSubject";
+import { useSubjectKeyAndId } from "../../features/subject/hooks/useSubject";
 
 const ResultForm = () => {
   const { resultId } = useParams();
@@ -32,7 +32,7 @@ const ResultForm = () => {
 
   const branches = useBranch();
   const semesters = useSemester();
-  const subjectList = useSubjectKey();
+  const subjectList = useSubjectKeyAndId();
   const [studentMarks, setStudentMarks] = useState({});
 
   const validationSchema = Yup.object({
@@ -92,12 +92,14 @@ const ResultForm = () => {
 
   const onSubmit = async () => {
     try {
-      const payload = Object.entries(studentMarks).map(([studentId, marks]) => ({
-        studentId,
-        branch: values.branch,
-        semester: values.semester,
-        marks,
-      }));
+      const payload = Object.entries(studentMarks).map(
+        ([studentId, marks]) => ({
+          studentId,
+          branch: values.branch,
+          semester: values.semester,
+          marks,
+        })
+      );
 
       const response = isEditMode
         ? await updateResult({ id: resultId, results: payload })
@@ -152,7 +154,10 @@ const ResultForm = () => {
                 <tr>
                   <th className="border px-4 py-2 text-left">Student Name</th>
                   {subjectList.map((subject) => (
-                    <th key={subject.name} className="border px-4 py-2 text-center">
+                    <th
+                      key={subject.name}
+                      className="border px-4 py-2 text-center"
+                    >
                       {subject.value}
                     </th>
                   ))}
@@ -160,20 +165,30 @@ const ResultForm = () => {
               </thead>
               <tbody>
                 {students.map((student) => (
-                  <tr key={student.value} className="odd:bg-white even:bg-gray-50">
+                  <tr
+                    key={student.value}
+                    className="odd:bg-white even:bg-gray-50"
+                  >
                     <td className="border px-4 py-2">{student.label}</td>
                     {subjectList.map((subject) => (
-                      <td key={subject.value} className="border px-4 py-2 text-center">
+                      <td
+                        key={subject.value}
+                        className="border px-4 py-2 text-center"
+                      >
                         <input
                           type="number"
                           min="0"
                           className="w-20 px-2 py-1 border rounded"
                           placeholder="Marks"
                           value={
-                            studentMarks?.[student.value]?.[subject.value] ?? ""
+                            studentMarks?.[student.value]?.[subject.label] ?? ""
                           }
                           onChange={(e) =>
-                            handleMarksChange(student.value, subject.value, e.target.value)
+                            handleMarksChange(
+                              student.value,
+                              subject.label,
+                              e.target.value
+                            )
                           }
                         />
                       </td>

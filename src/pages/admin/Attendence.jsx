@@ -28,9 +28,6 @@ const Attendance = () => {
   const attendences = attendanceData?.data?.records || [];
   const totalPages = attendanceData?.data?.totalPages || 0;
 
-  console.log("====================================");
-  console.log(attendanceData);
-  console.log("====================================");
   return (
     <div className="px-5">
       <TopHeader

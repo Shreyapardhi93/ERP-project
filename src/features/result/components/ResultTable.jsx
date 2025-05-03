@@ -3,35 +3,35 @@ import { TableCell, TableRow } from "@/common/components/ui/table";
 import { useNavigate } from "react-router-dom";
 import Action from "@/common/components/Action";
 import Tables from "@/common/components/core/Table";
-import formateDate from "@/common/hooks/formateDate";
 import { PencilIcon, Trash } from "lucide-react";
-import Status from "@/common/components/Status";
-import { useDeleteResultMutation } from "../api/resultApi";
+import { useDeleteResultMutation } from "../api/resultApi"; // Update to your actual API
+import { useSubjectKey } from "../../subject/hooks/useSubject";
 
 function ResultTable({ results, isLoading }) {
+  const subjects = useSubjectKey(); // [{ label: "CS-101", value: "CS-101" }, ...]
   const [deleteResult] = useDeleteResultMutation();
   const navigate = useNavigate();
-  // Table headers
-  const tableHeaders = useMemo(
-    () => [
-      { name: "Serial No.", id: "serial" },
-      { name: "Student Name", id: "name" },
-      { name: "Marks", id: "marks" },
-      { name: "Branch", id: "branch" },
-      { name: "Semester", id: "semester" },
-      { name: "Created At", id: "createdAt" },
-      { name: "Action", id: "action" },
-    ],
-    []
-  );
 
-  // Action configurations
+  const tableHeaders = useMemo(() => {
+    const subjectHeaders =
+      subjects?.map((sub) => ({
+        name: sub.value,
+        id: sub.value,
+      })) || [];
+
+    return [
+      { name: "Student Name", id: "name" },
+      ...subjectHeaders,
+      { name: "Action", id: "action" },
+    ];
+  }, [subjects]);
+
   const actions = [
     {
       label: "Edit",
       icon: <PencilIcon />,
-      onClick: (resultId) => {
-        navigate(`/dashboard/result/edit/${resultId}`);
+      onClick: (studentId) => {
+        navigate(`/dashboard/result/edit/${studentId}`);
       },
       className: "text-gray-500 hover:text-green-700",
     },
@@ -43,20 +43,28 @@ function ResultTable({ results, isLoading }) {
     },
   ];
 
-  // Table row component
-  const tableRow = ({ row, index }) => (
-    <TableRow hover role="checkbox" tabIndex={-1} key={row?.courseId}>
-      <TableCell>{index + 1}</TableCell>
-      <TableCell>{row?.userDetails?.name}</TableCell>
-      <TableCell>{row?.marksObtained}</TableCell>
-      <TableCell>{row?.branchDetails?.name}</TableCell>
-      <TableCell>{row?.semesterDetails?.name}</TableCell>
-      <TableCell>{formateDate(row?.createdAt)}</TableCell>
-      <TableCell>
-        <Action actions={actions} id={row?.resultId} />
-      </TableCell>
-    </TableRow>
-  );
+  const tableRow = ({ row }) => {
+    const subjectMarks = {};
+
+    row.result?.forEach((item) => {
+      const [key, value] = Object.entries(item)[0];
+      subjectMarks[key] = value;
+    });
+
+    return (
+      <TableRow hover role="checkbox" tabIndex={-1} key={row?.studentId}>
+        <TableCell>{row?.name}</TableCell>
+        {subjects?.map((sub) => (
+          <TableCell key={sub.value}>
+            {subjectMarks[sub.value] ?? "-"}
+          </TableCell>
+        ))}
+        <TableCell>
+          <Action actions={actions} id={row?.studentId} />
+        </TableCell>
+      </TableRow>
+    );
+  };
 
   return (
     <Tables

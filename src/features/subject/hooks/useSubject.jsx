@@ -23,4 +23,16 @@ const useSubjectKey = (filter) => {
   });
 };
 
-export { useSubject , useSubjectKey };
+const useSubjectKeyAndId = (filter) => {
+  const { data } = useGetSubjectsQuery({
+    filter,
+  });
+  return data?.data?.records?.map((value) => {
+    return {
+      value: value?.key,
+      label: value?.subjectId,
+    };
+  });
+};
+
+export { useSubject, useSubjectKey, useSubjectKeyAndId };

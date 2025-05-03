@@ -29,36 +29,6 @@ const AttendanceForm = () => {
     { skip: !attendanceId }
   );
 
-  const semesters = useSemester();
-  const branches = useBranch();
-  const subjectsList = useSubject();
-
-  const isEditMode = Boolean(attendanceId);
-  const isLoading = creating || updating || isFetching;
-
-  const { search, filter, sort, page } = useUserParams();
-  const filterObject = { ...filter, role: "student" };
-  const { data: userData, isLoading: userLoading } = useGetUsersQuery({
-    search,
-    filter: filterObject,
-    sort,
-    page,
-  });
-
-  const users = userData?.data?.records || [];
-
-  const [selectedStudents, setSelectedStudents] = useState([]);
-
-  const handleStudentToggle = (userId) => {
-    setSelectedStudents((prevSelected) =>
-      prevSelected.includes(userId)
-        ? prevSelected.filter((id) => id !== userId)
-        : [...prevSelected, userId]
-    );
-  };
-
-  const isStudentSelected = (userId) => selectedStudents.includes(userId);
-
   const validationSchema = Yup.object({
     branch: Yup.string().required("Branch is required"),
     semester: Yup.string().required("Semester is required"),
@@ -106,6 +76,45 @@ const AttendanceForm = () => {
       }
     },
   });
+
+  const branches = useBranch();
+  const semesters = useSemester();
+
+  const filterObj = {};
+  if (values.semester) {
+    filterObj.semester = values.semester;
+  }
+  if (values.branch) {
+    filterObj.branch = values.branch;
+  }
+
+  const subjectsList = useSubject(filterObj);
+
+  const isEditMode = Boolean(attendanceId);
+  const isLoading = creating || updating || isFetching;
+
+  const { search, filter, sort, page } = useUserParams();
+  const filterObject = { ...filter, role: "student", ...filterObj };
+  const { data: userData, isLoading: userLoading } = useGetUsersQuery({
+    search,
+    filter: filterObject,
+    sort,
+    page,
+  });
+
+  const users = userData?.data?.records || [];
+
+  const [selectedStudents, setSelectedStudents] = useState([]);
+
+  const handleStudentToggle = (userId) => {
+    setSelectedStudents((prevSelected) =>
+      prevSelected.includes(userId)
+        ? prevSelected.filter((id) => id !== userId)
+        : [...prevSelected, userId]
+    );
+  };
+
+  const isStudentSelected = (userId) => selectedStudents.includes(userId);
 
   useEffect(() => {
     if (isEditMode && attendanceData?.data) {
